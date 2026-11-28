@@ -15,6 +15,9 @@
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
+ *
+ * (libgpiod 1.x or 2.x, see common/gpiod_compat.h)
+ * Usage: epd_test [/dev/spidevB.C]   (default /dev/spidev1.0)
 */
 
 #include <stdio.h>
@@ -24,12 +27,13 @@
 #include <fcntl.h>
 #include <sys/ioctl.h>
 #include <linux/spi/spidev.h>
-#include <gpiod.h>
 #include <time.h>
 #include <stdint.h>
 #include "png_HEX.h"
-#define EPD_SPI_DEVICE "/dev/spidev0.0"
-#define EPD_GPIO_CHIP "gpiochip0"
+#include "../../../common/gpiod_compat.h"
+
+#define EPD_SPI_DEVICE "/dev/spidev1.0"
+#define EPD_GPIO_CHIP_LABEL "10410000.pinctrl"
 
 #define EPD_DC_PIN 60
 #define EPD_RST_PIN 87
@@ -41,8 +45,9 @@
 #define SPI_SPEED 5000000
 
 int spi_fd;
-struct gpiod_chip *chip;
-struct gpiod_line *epd_dc_line, *epd_rst_line, *epd_busy_line;
+const char *spi_dev = EPD_SPI_DEVICE;
+struct gpio_chip *chip;
+struct gpio_line *epd_dc_line, *epd_rst_line, *epd_busy_line;
 
 void sleep_ms(unsigned int milliseconds) {
     struct timespec ts;
@@ -71,13 +76,13 @@ void spi_write(uint8_t *data, int len) {
 }
 
 void epd_writeCommand(uint8_t command){
-    gpiod_line_set_value(epd_dc_line, 0);
+    gpio_line_set_value(epd_dc_line, 0);
     sleep_us(1);
     spi_write(&command, 1);
 }
 
 void epd_writeData(uint8_t data){
-    gpiod_line_set_value(epd_dc_line, 1);
+    gpio_line_set_value(epd_dc_line, 1);
     sleep_us(1);
     spi_write(&data, 1);
 
@@ -86,7 +91,7 @@ void epd_writeData(uint8_t data){
 void epd_waitUntilIdle(){
     sleep_ms(2);
     while(true){
-        if(gpiod_line_get_value(epd_busy_line) == 1){
+        if(gpio_line_get_value(epd_busy_line) == 1){
             break;
         }
     }
@@ -95,7 +100,7 @@ void epd_waitUntilIdle(){
 void epd_waitUntilIdle_N(){
     sleep_ms(2);
     while(true){
-        if(gpiod_line_get_value(epd_busy_line) == 0){
+        if(gpio_line_get_value(epd_busy_line) == 0){
             break;
         }
         sleep_ms(10);
@@ -104,9 +109,9 @@ void epd_waitUntilIdle_N(){
 
 void epd_HWreset(){
     sleep_ms(50);
-    gpiod_line_set_value(epd_rst_line, 0);
+    gpio_line_set_value(epd_rst_line, 0);
     sleep_ms(50);
-    gpiod_line_set_value(epd_rst_line, 1);
+    gpio_line_set_value(epd_rst_line, 1);
     sleep_ms(50);
 }
 
@@ -129,7 +134,7 @@ uint8_t img_fetch_hex_32(int y, int x, uint32_t* img_src){
 
 void epd_init(){
 
-    spi_fd = open(EPD_SPI_DEVICE, O_RDWR);
+    spi_fd = open(spi_dev, O_RDWR);
     if (spi_fd < 0) {
         perror("Error opening SPI device");
         exit(1);
@@ -143,25 +148,21 @@ void epd_init(){
     uint32_t speed = SPI_SPEED;
     ioctl(spi_fd, SPI_IOC_WR_MAX_SPEED_HZ, &speed);
 
-    chip = gpiod_chip_open_by_name(EPD_GPIO_CHIP);
+    chip = gpio_chip_open_by_label(EPD_GPIO_CHIP_LABEL);
     if (!chip) {
         perror("Error opening GPIO chip");
         exit(1);
     }
 
-    epd_dc_line = gpiod_chip_get_line(chip, EPD_DC_PIN);
-    epd_rst_line = gpiod_chip_get_line(chip, EPD_RST_PIN);
-    epd_busy_line = gpiod_chip_get_line(chip, EPD_BUSY_PIN);
+    epd_dc_line = gpio_line_request_output(chip, EPD_DC_PIN, "epd_dc", 0);
+    epd_rst_line = gpio_line_request_output(chip, EPD_RST_PIN, "epd_rst", 0);
+    epd_busy_line = gpio_line_request_input(chip, EPD_BUSY_PIN, "epd_busy");
 
     if (!epd_dc_line || !epd_rst_line || !epd_busy_line) {
-        perror("Error getting GPIO lines");
-        gpiod_chip_close(chip);
+        perror("Error requesting GPIO lines");
+        gpio_chip_close(chip);
         exit(1);
     }
-
-    gpiod_line_request_output(epd_dc_line, "epd_dc", 0);
-    gpiod_line_request_output(epd_rst_line, "epd_rst", 0);
-    gpiod_line_request_input(epd_busy_line, "epd_busy");
 
     printf("start\n");
     epd_HWreset();
@@ -287,23 +288,26 @@ void epd_write_img(uint32_t* img_src){
     epd_waitUntilIdle();
     printf("update image successed\n");
 
-    gpiod_line_set_value(epd_rst_line, 0);
-    gpiod_line_set_value(epd_dc_line, 0);
+    gpio_line_set_value(epd_rst_line, 0);
+    gpio_line_set_value(epd_dc_line, 0);
 }
 
-int main(){
+int main(int argc, char **argv){
+    if (argc > 1)
+        spi_dev = argv[1];
+
     while(true){
         epd_init();
         epd_write_img(&img_hex[0][0]);
         sleep_ms(30*1000);
+
+        /* epd_init() opens everything again on the next pass */
+        close(spi_fd);
+        gpio_line_release(epd_dc_line);
+        gpio_line_release(epd_rst_line);
+        gpio_line_release(epd_busy_line);
+        gpio_chip_close(chip);
     }
-
-
-    close(spi_fd);
-    gpiod_line_release(epd_dc_line);
-    gpiod_line_release(epd_rst_line);
-    gpiod_line_release(epd_busy_line);
-    gpiod_chip_close(chip);
 
     return 0;
 }

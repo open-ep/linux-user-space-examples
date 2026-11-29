@@ -11,6 +11,11 @@ IMAGE_BY_GPIOD = {
     "v2": "debian:trixie",
 }
 
+# debian:bookworm has no riscv64 image; Ubuntu 22.04 ships libgpiod 1.6.
+IMAGE_OVERRIDE = {
+    ("linux/riscv64", "v1"): "ubuntu:22.04",
+}
+
 
 def load_discover_module():
     module_path = Path(__file__).with_name("discover-targets.py")
@@ -30,12 +35,25 @@ def main() -> None:
     matrix = []
     for target in discover_targets(repo_root):
         gpiod = target["gpiod"]
-        try:
-            image = IMAGE_BY_GPIOD[gpiod]
-        except KeyError as exc:
-            raise SystemExit(f"unsupported libgpiod API version: {gpiod}") from exc
+        if gpiod == "compat":
+            # Build both sides of common/gpiod_compat.h.
+            variants = [
+                {**target, "name": f"{target['name']}-gpiod-{v}", "gpiod": v}
+                for v in ("v1", "v2")
+            ]
+        else:
+            variants = [target]
 
-        matrix.append({**target, "image": image})
+        for variant in variants:
+            key = (variant["arch"], variant["gpiod"])
+            try:
+                image = IMAGE_OVERRIDE.get(key) or IMAGE_BY_GPIOD[variant["gpiod"]]
+            except KeyError as exc:
+                raise SystemExit(
+                    f"unsupported libgpiod API version: {variant['gpiod']}"
+                ) from exc
+
+            matrix.append({**variant, "image": image})
 
     print(f"matrix={json.dumps({'include': matrix}, separators=(',', ':'))}")
 

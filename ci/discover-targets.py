@@ -13,6 +13,7 @@ ARCH_BY_BOARD = {
     "frdm-imx93": "linux/arm64",
     "imx8mp": "linux/arm64",
     "kakip": "linux/arm64",
+    "milkv-duo256m": "linux/riscv64",
     "rk3588": "linux/arm64",
     "rpi2": "linux/arm/v7",
     "rpi5": "linux/arm64",
@@ -32,6 +33,8 @@ GPIOD_V1_MARKERS = (
     "gpiod_line_set_value",
     "struct gpiod_line *",
 )
+
+GPIOD_COMPAT_HEADER = "gpiod_compat.h"
 
 SKIP_DIRS = {
     ".git",
@@ -63,12 +66,16 @@ def iter_target_sources(root: Path):
 
 
 def detect_gpiod_api(source: str, path: str) -> str:
+    # Sources on common/gpiod_compat.h build against both 1.x and 2.x.
+    if GPIOD_COMPAT_HEADER in source:
+        return "compat"
     if any(marker in source for marker in GPIOD_V2_MARKERS):
         return "v2"
     if any(marker in source for marker in GPIOD_V1_MARKERS):
         return "v1"
     raise TargetDiscoveryError(
-        f"{path}: cannot detect libgpiod API version; add a v1/v2 marker"
+        f"{path}: cannot detect libgpiod API version; add a v1/v2 marker "
+        f"or include common/{GPIOD_COMPAT_HEADER}"
     )
 
 

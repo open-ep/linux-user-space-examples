@@ -28,6 +28,16 @@ other than `gpiochip15` — on Trixie / kernel 6.12+ it is `gpiochip0`:
 make EXTRA_CFLAGS='-DEPD_GPIO_CHIP=\"gpiochip0\"'
 ```
 
+On Kakip (RZ/V2H), libgpiod 1.x or 2.x:
+
+```sh
+make pixpaper-426-m-test-kakip-video
+```
+
+It finds the GPIO chip by label and uses `/dev/spidev1.0` (kernel 6.1); on
+kernel 5.10 add `EXTRA_CFLAGS='-DEPD_SPI_DEVICE=\"/dev/spidev0.0\"'`. Measured
+there: a 15 fps clip sustains 14.7 fps at the defaults.
+
 The 4.26" panel has no other Raspberry Pi 5 example in this repo; the pins in
 `pixpaper-426-m-test-rpi5-video.c` (DC 5, RST 6, BUSY 26, `/dev/spidev0.0`) are
 the ones this was measured on.

@@ -8,9 +8,14 @@ LDLIBS ?= -lgpiod
 
 COMMON := video_app.h
 RPI5   := pixpaper-426-m-test-rpi5-video
+KAKIP  := pixpaper-426-m-test-kakip-video
 
 .PHONY: all clean
 all: $(RPI5)
+
+# make pixpaper-426-m-test-kakip-video   (libgpiod 1.x or 2.x)
+$(KAKIP): $(KAKIP).c $(COMMON) ../../../../common/gpiod_compat.h
+	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -I. $< -o $@ $(LDLIBS)
 
 $(RPI5): $(RPI5).c $(COMMON)
 	@grep -qs gpiod_chip_request_lines /usr/include/gpiod.h || { \
@@ -19,4 +24,4 @@ $(RPI5): $(RPI5).c $(COMMON)
 	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -I. $< -o $@ $(LDLIBS)
 
 clean:
-	$(RM) $(RPI5)
+	$(RM) $(RPI5) $(KAKIP)

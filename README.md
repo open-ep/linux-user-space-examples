@@ -8,7 +8,7 @@ the board guides of each panel repo.
 | ----- | ------ | ------ |
 | [PIXPAPER-213-C](https://github.com/open-ep/PIXPAPER-213-C) (2.13", 4-colour) | [2.13/color/spi](2.13/color/spi) | FRDM-IMX93, i.MX8MP, Kakip, RK3588, TOPST D3-G, Raspberry Pi 2 |
 | [PIXPAPER-213-M](https://github.com/open-ep/PIXPAPER-213-M) (2.13", mono) | [2.13/mono/spi](2.13/mono/spi) | FRDM-IMX93, Kakip, Milk-V Duo 256M, Raspberry Pi 5, TOPST D3-G |
-| [PIXPAPER-426-M](https://github.com/open-ep/PIXPAPER-426-M) (4.26", mono) | [4.26/mono/spi](4.26/mono/spi) | FRDM-IMX93, RK3588, TOPST D3-G |
+| [PIXPAPER-426-M](https://github.com/open-ep/PIXPAPER-426-M) (4.26", mono) | [4.26/mono/spi](4.26/mono/spi) | FRDM-IMX93, Kakip, RK3588, TOPST D3-G |
 
 Each folder has one `pixpaper-*-test-<board>.c` per board, plus a Python script
 that converts a PNG into the header the test program draws.

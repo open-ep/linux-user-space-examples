@@ -20,6 +20,7 @@ Larger demos:
 - [4.26/mono/spi/video](4.26/mono/spi/video) — video playback on the 4.26" panel
 
 `common/gpiod_compat.h` lets the same code build against libgpiod 1.x and 2.x.
+`common/epd_spi.h` drives one or more panels on spidev from one process.
 
 Buy the modules at [open-ep.org](https://www.open-ep.org/shop.html?ref=gh-linux).
 Questions: [open an issue](https://github.com/open-ep/linux-user-space-examples/issues)

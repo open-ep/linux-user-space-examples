@@ -17,6 +17,7 @@ Larger demos:
 
 - [2.13/mono/spi/pet](2.13/mono/spi/pet) — virtual pet with partial refresh
 - [2.13/mono/spi/video](2.13/mono/spi/video) — video playback on the 2.13" mono panel
+- [2.13/dual/spi/story](2.13/dual/spi/story) — a story played across a mono and a 4-color 2.13" panel
 - [4.26/mono/spi/video](4.26/mono/spi/video) — video playback on the 4.26" panel
 
 `common/gpiod_compat.h` lets the same code build against libgpiod 1.x and 2.x.

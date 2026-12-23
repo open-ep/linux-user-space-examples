@@ -1,0 +1,18 @@
+{
+  "frame_ms": 200,
+  "color_refresh_ms": 19400,
+  "color": { "outline": "outline.png", "finished": "finished.png" },
+  "scenes": [
+    { "gif": "run_in.gif" },
+    { "gif": "throw.gif", "cue": "color_refresh" },
+    { "gif": "peek.gif" },
+    { "gif": "knock.gif" },
+    { "gif": "sit.gif" },
+    { "gif": "doze.gif", "stretch": true },
+    { "gif": "startle.gif", "full_refresh": true },
+    { "gif": "walk_back.gif" },
+    { "gif": "dash.gif" },
+    { "gif": "shoe.gif", "cue": "color_done" },
+    { "gif": "footprints.gif" }
+  ]
+}

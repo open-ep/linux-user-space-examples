@@ -21,6 +21,8 @@ Larger demos:
 
 `common/gpiod_compat.h` lets the same code build against libgpiod 1.x and 2.x.
 `common/epd_spi.h` drives one or more panels on spidev from one process.
+`common/header_pins.h` finds the GPIO line of a pin on the 40-pin header, with a
+table per board in `common/boards/`.
 
 Buy the modules at [open-ep.org](https://www.open-ep.org/shop.html?ref=gh-linux).
 Questions: [open an issue](https://github.com/open-ep/linux-user-space-examples/issues)

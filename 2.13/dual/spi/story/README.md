@@ -25,6 +25,8 @@ The panel drivers and their defaults are shared: `common/2.13/mono.h` and
 
 Both panels share DIN (pin 19) and CLK (pin 23).
 
+![Kakip 40-pin header with both panels: DIN on pin 19 and CLK on pin 23 are shared, the mono panel has CS on pin 24, the 4-color panel has CS on pin 26](images/wiring-kakip.svg)
+
 | Signal | Mono (`/dev/spidev1.0`) | 4-color (`/dev/spidev1.1`) |
 |---|---|---|
 | VCC (3.3 V) | pin 1 | pin 17 |
